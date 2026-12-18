@@ -37,7 +37,7 @@ if uploaded is None:
 try:
     df = pd.read_csv(uploaded)
 except Exception as exc:
-    st.error(f"Fichier illisible : {exc}")
+    st.error(f"Fichier illisible ou vide (un CSV avec en-têtes est attendu). Détail : {exc}")
     st.stop()
 
 df.columns = df.columns.str.strip()
@@ -71,7 +71,7 @@ c3.metric("Part suspecte", f"{100 * n_attack / n:.1f} %")
 g1, g2 = st.columns(2)
 with g1:
     fig, ax = plt.subplots()
-    res["Prediction"].value_counts().plot.bar(ax=ax, color=["#2a9d8f", "#e63946"])
+    res["Prediction"].value_counts().reindex(["BENIGN", "DDoS"], fill_value=0).plot.bar(ax=ax, color=["#2a9d8f", "#e63946"])
     ax.set_title("Répartition des prédictions")
     ax.set_ylabel("Nombre de flux")
     st.pyplot(fig)
