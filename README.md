@@ -61,7 +61,7 @@ Les variables les plus importantes concernent surtout la taille des paquets dans
 ## 6. Application
 
 Application publiée : https://netguard-ia.streamlit.app
-
+**Tester rapidement :** [télécharger le fichier d'exemple sample_test.csv](https://github.com/seckbetty/netguard-ia/raw/main/data/sample_test.csv), ouvrir l'application, cliquer sur « Upload » et sélectionner ce fichier. Des fichiers de test (cas valides et erreurs) sont disponibles dans [tests/files](https://github.com/seckbetty/netguard-ia/tree/main/tests/files).
 ![Page d'accueil](docs/captures/etape4_accueil.png)
 ![Résultats après import](docs/captures/etape4_resultats.png)
 ![Tableau et export](docs/captures/etape4_tableau.png)
