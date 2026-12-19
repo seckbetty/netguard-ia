@@ -3,7 +3,7 @@
 **Système intelligent de détection d'intrusions réseau** : prototype pédagogique de niveau Licence.
 
 - Auteure : Betty Seck, LRSI3-1, UCAO (Réseaux et Systèmes Informatiques)
-- Encadrant : à compléter
+- Encadrant : Mr Keita
 - Application en ligne : https://netguard-ia.streamlit.app
 
 ## 1. Présentation
