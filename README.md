@@ -68,7 +68,9 @@ Application publiée : https://netguard-ia.streamlit.app
 ![Limites du prototype](docs/captures/etape4_limites.png)
 ![Application publiée](docs/captures/etape6_app_publique.png)
 
-Fonctions : import d'un CSV, vérification des colonnes, traitement des lignes invalides, prédiction BENIGN/DDoS avec probabilité, graphiques, tableau, export CSV des prédictions, rappel des métriques hors ligne.
+Fonctions : import d'un CSV, vérification des colonnes, traitement des lignes invalides, prédiction BENIGN/DDoS avec probabilité, **système d'alertes** (seuil réglable, bandeau vert / orange / rouge, niveaux Faible / Moyen / Élevé, tableau des flux en alerte, export `alertes.csv`), graphiques, tableau, export CSV des prédictions, rappel des métriques hors ligne.
+
+**Règles d'alerte :** un flux est en alerte si sa probabilité de DDoS est supérieure ou égale au seuil (0,50 par défaut). Niveau Élevé : probabilité ≥ 0,90 ; Moyen : ≥ 0,70 ; Faible : en dessous. Bandeau global : vert (aucune alerte), orange (moins de 20 % des flux en alerte), rouge (20 % ou plus).
 
 ## 7. Tests
 
@@ -85,6 +87,8 @@ Les fichiers de test sont dans `tests/files/` (générés par `tests/make_test_f
 | 07_sans_lignes.csv | en-têtes seulement | message d'erreur |
 | 08_vide.csv | fichier vide | message « Fichier illisible ou vide » |
 | 09_pas_un_csv_de_flux.csv | contenu sans rapport | 77 colonnes manquantes signalées |
+| 10_aucune_alerte.csv | 60 flux normaux | bandeau vert, 0 alerte |
+| 11_alerte_faible.csv | 95 BENIGN + 5 DDoS | bandeau orange, 5 alertes (5,0 %) |
 
 ![Cas valide](docs/captures/etape5_01_valide.png)
 ![Colonnes manquantes](docs/captures/etape5_04_colonnes_manquantes.png)
