@@ -61,12 +61,55 @@ res["Prediction"] = model.predict(X[valid])
 attack_col = list(model.classes_).index("DDoS")
 res["Proba_DDoS"] = model.predict_proba(X[valid])[:, attack_col].round(4)
 
+seuil = st.slider("Seuil d'alerte (probabilité estimée de DDoS)", 0.05, 0.95, 0.50, 0.05,
+                  help="Un flux déclenche une alerte si sa probabilité de DDoS est supérieure ou égale à ce seuil.")
+
+res["Ligne_fichier"] = res.index + 2  # +2 : en-tête + numérotation à partir de 1
+res["Alerte"] = res["Proba_DDoS"] >= seuil
+
+
+def niveau(p):
+    if p >= 0.90:
+        return "Élevé"
+    if p >= 0.70:
+        return "Moyen"
+    return "Faible"
+
+
+res["Niveau"] = np.where(res["Alerte"], res["Proba_DDoS"].apply(niveau), "")
+
 n = len(res)
 n_attack = int((res["Prediction"] == "DDoS").sum())
-c1, c2, c3 = st.columns(3)
+n_alert = int(res["Alerte"].sum())
+part_alert = 100 * n_alert / n
+
+c1, c2, c3, c4 = st.columns(4)
 c1.metric("Lignes analysées", n)
 c2.metric("Flux classés DDoS", n_attack)
-c3.metric("Part suspecte", f"{100 * n_attack / n:.1f} %")
+c3.metric("Alertes (selon le seuil)", n_alert)
+c4.metric("Part en alerte", f"{part_alert:.1f} %")
+
+st.subheader("Alertes")
+if n_alert == 0:
+    st.success("Aucune alerte : aucun flux n'atteint le seuil choisi.")
+elif part_alert < 20:
+    st.warning(f"Alerte faible : {n_alert} flux suspects sur {n} ({part_alert:.1f} %).")
+else:
+    st.error(f"ALERTE : {n_alert} flux suspects sur {n} ({part_alert:.1f} %). "
+             "Comportement compatible avec une attaque DDoS.")
+
+if n_alert > 0:
+    n_high = int((res["Niveau"] == "Élevé").sum())
+    n_mid = int((res["Niveau"] == "Moyen").sum())
+    n_low = int((res["Niveau"] == "Faible").sum())
+    st.write(f"Niveau élevé : {n_high} | Niveau moyen : {n_mid} | Niveau faible : {n_low}")
+
+    alertes = res[res["Alerte"]].sort_values("Proba_DDoS", ascending=False)
+    st.write("Flux en alerte (les plus probables d'abord, 200 premiers affichés) :")
+    st.dataframe(alertes[["Ligne_fichier", "Niveau", "Proba_DDoS"] + features[:6]].head(200))
+    st.download_button("Télécharger uniquement les alertes",
+                       alertes.drop(columns=["Alerte"]).to_csv(index=False).encode("utf-8"),
+                       file_name="alertes.csv", mime="text/csv")
 
 g1, g2 = st.columns(2)
 with g1:
@@ -83,10 +126,10 @@ with g2:
     ax.set_ylabel("Nombre de flux")
     st.pyplot(fig)
 
-st.subheader("Résultats")
-st.dataframe(res[["Prediction", "Proba_DDoS"] + features[:6]].head(200))
+st.subheader("Tous les résultats")
+st.dataframe(res[["Ligne_fichier", "Prediction", "Proba_DDoS", "Niveau"] + features[:6]].head(200))
 st.download_button("Télécharger le CSV avec prédictions",
-                   res.to_csv(index=False).encode("utf-8"),
+                   res.drop(columns=["Alerte"]).to_csv(index=False).encode("utf-8"),
                    file_name="predictions.csv", mime="text/csv")
 
 with st.expander("Évaluation hors ligne du modèle (jeu de test)"):
